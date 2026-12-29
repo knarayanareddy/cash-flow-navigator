@@ -44,7 +44,10 @@ export function UserMenu({ user, onOpenScenarios }: Props) {
           Profile
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => supabase.auth.signOut()} className="gap-2 text-negative focus:text-negative">
+        <DropdownMenuItem
+          onClick={() => supabase.auth.signOut()}
+          className="gap-2 text-negative focus:text-negative"
+        >
           <LogOut className="h-4 w-4" />
           Sign Out
         </DropdownMenuItem>

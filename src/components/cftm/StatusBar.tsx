@@ -24,13 +24,15 @@ export function StatusBar({ lastCalculatedAt, scenariosSaved }: Props) {
           </span>
           <Activity className="h-3 w-3" />
           <span>
-            Last calculated: <span className="font-mono tabular-nums text-foreground/80">{seconds}s</span> ago
+            Last calculated:{" "}
+            <span className="font-mono tabular-nums text-foreground/80">{seconds}s</span> ago
           </span>
         </div>
         <div className="flex items-center gap-1.5">
           <Database className="h-3 w-3" />
           <span>
-            Scenarios saved: <span className="font-mono tabular-nums text-foreground/80">{scenariosSaved}</span>
+            Scenarios saved:{" "}
+            <span className="font-mono tabular-nums text-foreground/80">{scenariosSaved}</span>
           </span>
         </div>
       </div>

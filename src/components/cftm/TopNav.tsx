@@ -78,9 +78,7 @@ export function TopNav({
               Scenarios
             </Button>
           )}
-          {!user && onToggleDemo && (
-            <DemoModeToggle enabled={demoMode} onToggle={onToggleDemo} />
-          )}
+          {!user && onToggleDemo && <DemoModeToggle enabled={demoMode} onToggle={onToggleDemo} />}
           <Button
             onClick={onSave}
             size="sm"
@@ -125,7 +123,11 @@ export function TopNav({
             title="Export PDF (⌘E)"
             className="hidden gap-1.5 border-white/15 bg-transparent hover:bg-white/5 md:inline-flex"
           >
-            {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            {exporting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="h-4 w-4" />
+            )}
             {exporting ? "Exporting…" : "Export PDF"}
           </Button>
           {user ? (

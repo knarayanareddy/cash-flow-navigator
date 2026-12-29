@@ -1,5 +1,11 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -81,7 +87,12 @@ export function AuthModal({ open, onOpenChange }: Props) {
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-positive/15">
                 <MailCheck className="h-8 w-8 text-positive" />
               </div>
-              <Button variant="ghost" size="sm" onClick={reset} className="text-xs text-muted-foreground">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={reset}
+                className="text-xs text-muted-foreground"
+              >
                 Use a different email
               </Button>
             </motion.div>
@@ -95,7 +106,9 @@ export function AuthModal({ open, onOpenChange }: Props) {
               className="space-y-3"
             >
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-xs">Email</Label>
+                <Label htmlFor="email" className="text-xs">
+                  Email
+                </Label>
                 <Input
                   id="email"
                   type="email"
@@ -107,7 +120,9 @@ export function AuthModal({ open, onOpenChange }: Props) {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="company" className="text-xs">Company name</Label>
+                <Label htmlFor="company" className="text-xs">
+                  Company name
+                </Label>
                 <Input
                   id="company"
                   value={company}
@@ -117,7 +132,11 @@ export function AuthModal({ open, onOpenChange }: Props) {
                 />
               </div>
               <Button type="submit" disabled={sending} className="w-full gap-2">
-                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+                {sending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Mail className="h-4 w-4" />
+                )}
                 Send Magic Link
               </Button>
               <p className="text-center text-[11px] text-muted-foreground">

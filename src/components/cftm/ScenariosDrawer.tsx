@@ -119,7 +119,10 @@ export function ScenariosDrawer({ open, onOpenChange, userId, onLoad }: Props) {
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="right" className="w-[400px] border-white/10 bg-card/95 p-0 backdrop-blur-xl sm:max-w-[400px]">
+        <SheetContent
+          side="right"
+          className="w-[400px] border-white/10 bg-card/95 p-0 backdrop-blur-xl sm:max-w-[400px]"
+        >
           <SheetHeader className="space-y-3 border-b border-white/10 p-5">
             <SheetTitle className="text-base font-semibold tracking-tight">My Scenarios</SheetTitle>
             <div className="relative">
@@ -198,7 +201,10 @@ export function ScenariosDrawer({ open, onOpenChange, userId, onLoad }: Props) {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDelete} className="bg-negative text-white hover:bg-negative/90">
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-negative text-white hover:bg-negative/90"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -275,14 +281,18 @@ function ScenarioItem({
               {scenario.name}
             </p>
           )}
-          <p className="mt-0.5 text-[11px] text-muted-foreground">{relativeTime(scenario.updated_at)}</p>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
+            {relativeTime(scenario.updated_at)}
+          </p>
         </div>
         <button
           onClick={onFavorite}
           className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-white/5 hover:text-yellow-400"
           aria-label="Toggle favorite"
         >
-          <Star className={`h-3.5 w-3.5 ${scenario.is_favorite ? "fill-yellow-400 text-yellow-400" : ""}`} />
+          <Star
+            className={`h-3.5 w-3.5 ${scenario.is_favorite ? "fill-yellow-400 text-yellow-400" : ""}`}
+          />
         </button>
       </div>
 
@@ -300,12 +310,19 @@ function ScenarioItem({
           </Badge>
         )}
         {scenario.tags.map((t) => (
-          <Badge key={t} variant="outline" className="rounded-full border-white/10 bg-white/5 text-[10px]">
+          <Badge
+            key={t}
+            variant="outline"
+            className="rounded-full border-white/10 bg-white/5 text-[10px]"
+          >
             {t}
           </Badge>
         ))}
         {scenario.preset_type && (
-          <Badge variant="outline" className="rounded-full border-primary/30 bg-primary/10 text-[10px] text-primary">
+          <Badge
+            variant="outline"
+            className="rounded-full border-primary/30 bg-primary/10 text-[10px] text-primary"
+          >
             {scenario.preset_type}
           </Badge>
         )}

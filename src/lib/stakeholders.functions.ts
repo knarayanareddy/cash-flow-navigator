@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { StakeholdersInputSchema, type StakeholdersInput } from "./aiSchemas";
+import { checkAiRateLimit } from "./rateLimit";
 
 export const AGENTS = [
   {
@@ -46,36 +48,6 @@ export const AGENTS = [
 
 export type AgentId = (typeof AGENTS)[number]["id"];
 
-const InputSchema = z.object({
-  scenarioName: z.string().max(200).optional().default("Untitled Scenario"),
-  levers: z.record(z.string(), z.any()),
-  kpis: z.object({
-    endYearCash: z.number(),
-    lowestCashMonth: z.string(),
-    lowestCashValue: z.number(),
-    totalInflow: z.number(),
-    totalOutflow: z.number(),
-    netCashFlow: z.number(),
-    monthsNegative: z.number(),
-  }),
-  narrative: z
-    .object({
-      headline: z.string().optional(),
-      summary: z.string().optional(),
-      urgency: z.string().optional(),
-    })
-    .optional(),
-  monteCarlo: z
-    .object({
-      medianEndYear: z.number(),
-      worstCaseEndYear: z.number(),
-      bestCaseEndYear: z.number(),
-      maxProbabilityNegative: z.number(),
-      dangerMonths: z.array(z.string()),
-    })
-    .optional(),
-});
-
 export interface AgentReaction {
   agentId: AgentId;
   sentiment: "positive" | "neutral" | "concerned" | "alarmed";
@@ -97,7 +69,9 @@ export interface StakeholderResult {
   unavailableReason?: "credits" | "rate_limit" | "configuration" | "gateway";
 }
 
-function unavailableStakeholders(reason: NonNullable<StakeholderResult["unavailableReason"]>): StakeholderResult {
+function unavailableStakeholders(
+  reason: NonNullable<StakeholderResult["unavailableReason"]>,
+): StakeholderResult {
   const recommendation: Record<NonNullable<StakeholderResult["unavailableReason"]>, string> = {
     credits: "Stakeholder simulation is paused until AI credits are added in workspace settings.",
     rate_limit: "Stakeholder simulation is rate limited. Wait a moment, then reconvene the room.",
@@ -197,10 +171,10 @@ function fmt(n: number) {
   return `€${Math.round(n).toLocaleString("en-US")}`;
 }
 
-function buildPrompt(d: z.infer<typeof InputSchema>) {
-  const personaBlock = AGENTS.map(
-    (a) => `- ${a.id} · ${a.name} (${a.role}): ${a.persona}`,
-  ).join("\n");
+function buildPrompt(d: StakeholdersInput) {
+  const personaBlock = AGENTS.map((a) => `- ${a.id} · ${a.name} (${a.role}): ${a.persona}`).join(
+    "\n",
+  );
 
   const mc = d.monteCarlo
     ? `\nMonte Carlo: median ${fmt(d.monteCarlo.medianEndYear)}, p10 ${fmt(
@@ -235,10 +209,14 @@ Call submit_reactions.`;
 }
 
 export const simulateStakeholders = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => InputSchema.parse(input))
-  .handler(async ({ data }): Promise<StakeholderResult> => {
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => StakeholdersInputSchema.parse(input))
+  .handler(async ({ data, context }): Promise<StakeholderResult> => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) return unavailableStakeholders("configuration");
+
+    const rate = checkAiRateLimit(`stakeholders:${context.userId}`);
+    if (!rate.allowed) return unavailableStakeholders("rate_limit");
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -300,9 +278,7 @@ export const simulateStakeholders = createServerFn({ method: "POST" })
 
     const avg =
       reactions.length > 0
-        ? Math.round(
-            reactions.reduce((s, r) => s + r.sentimentScore, 0) / reactions.length,
-          )
+        ? Math.round(reactions.reduce((s, r) => s + r.sentimentScore, 0) / reactions.length)
         : 0;
 
     return {

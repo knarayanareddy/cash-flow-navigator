@@ -19,16 +19,9 @@ export function DemoModeBanner({ currentLabel, onTakeControl }: Props) {
         <Film className="h-4 w-4 text-fuchsia-300" />
         <span className="text-foreground">
           🎬 Demo Mode — fictional data
-          {currentLabel && (
-            <span className="ml-2 text-muted-foreground">· {currentLabel}</span>
-          )}
+          {currentLabel && <span className="ml-2 text-muted-foreground">· {currentLabel}</span>}
         </span>
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={onTakeControl}
-          className="h-7 gap-1 text-xs"
-        >
+        <Button size="sm" variant="secondary" onClick={onTakeControl} className="h-7 gap-1 text-xs">
           <Pause className="h-3 w-3" />
           Take Control
         </Button>
@@ -37,13 +30,7 @@ export function DemoModeBanner({ currentLabel, onTakeControl }: Props) {
   );
 }
 
-export function DemoModeToggle({
-  enabled,
-  onToggle,
-}: {
-  enabled: boolean;
-  onToggle: () => void;
-}) {
+export function DemoModeToggle({ enabled, onToggle }: { enabled: boolean; onToggle: () => void }) {
   return (
     <Button
       onClick={onToggle}

@@ -34,7 +34,9 @@ export function useDemoMode(opts: {
   const { enabled, onScriptedLevers } = opts;
   const [step, setStep] = useState(0);
   const cb = useRef(onScriptedLevers);
-  useEffect(() => { cb.current = onScriptedLevers; }, [onScriptedLevers]);
+  useEffect(() => {
+    cb.current = onScriptedLevers;
+  }, [onScriptedLevers]);
 
   useEffect(() => {
     if (!enabled) {

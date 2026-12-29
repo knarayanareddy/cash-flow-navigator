@@ -47,11 +47,14 @@ You need [Bun](https://bun.sh/) or [Node.js](https://nodejs.org/) installed on y
    ```
 
 3. Set up environment variables:
-   Create a `.env` file in the root directory and configure your Supabase variables:
+   Copy `.env.example` to `.env` and fill in your project values:
    ```env
    VITE_SUPABASE_URL=your_supabase_project_url
-   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+   VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
    ```
+   Server-side auth and AI functions also read `SUPABASE_URL`,
+   `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (trusted server use
+   only), and `LOVABLE_API_KEY`. Never commit `.env`; it is ignored by Git.
 
 4. Start the development server:
    ```bash
@@ -66,6 +69,32 @@ You need [Bun](https://bun.sh/) or [Node.js](https://nodejs.org/) installed on y
    # or
    npm run build
    ```
+
+## Checks and CI
+
+```bash
+bun run typecheck   # tsc --noEmit
+bun test            # Bun test (rate limiter and AI input schemas)
+bun run build       # Vite production build
+bun run check       # typecheck + test + build
+bun audit --audit-level=high
+```
+
+GitHub Actions runs `bun install --frozen-lockfile`, typecheck, tests, build, and a
+high/critical audit gate. Dependabot checks npm and GitHub Actions weekly.
+
+## Security notes
+
+- `generateCfoBrief` and `simulateStakeholders` require a signed-in Supabase user
+  (server auth middleware), attach the bearer token from the browser, validate
+  inputs with bounded Zod schemas, and apply a per-user in-memory rate limit.
+- AI gateway calls fail closed to a friendly unavailable message when
+  `LOVABLE_API_KEY` is missing or quota/rate limits are hit.
+- `.env` was previously tracked in this repository. It is now untracked and
+  ignored; rotate any Supabase or AI keys that were ever stored in it.
+- Client-side demo/auth checks are not a substitute for Supabase Row Level
+  Security. Keep the migrations applied and never expose the service role key
+to client code.
 
 ## License
 

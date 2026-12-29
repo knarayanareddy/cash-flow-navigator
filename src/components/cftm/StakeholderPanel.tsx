@@ -12,13 +12,7 @@ import {
   Cell,
   Tooltip as RTooltip,
 } from "recharts";
-import {
-  AlertTriangle,
-  ChevronDown,
-  RefreshCw,
-  Users,
-  Fish,
-} from "lucide-react";
+import { AlertTriangle, ChevronDown, RefreshCw, Users, Fish } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -43,10 +37,7 @@ interface Props {
 
 function computeKpis(data: MonthData[]) {
   const endYearCash = data[data.length - 1].cumulativeCash;
-  const lowest = data.reduce(
-    (m, d) => (d.cumulativeCash < m.cumulativeCash ? d : m),
-    data[0],
-  );
+  const lowest = data.reduce((m, d) => (d.cumulativeCash < m.cumulativeCash ? d : m), data[0]);
   const totalInflow = data.reduce((s, d) => s + d.inflow, 0);
   const totalOutflow = data.reduce((s, d) => s + d.outflow, 0);
   return {
@@ -96,13 +87,7 @@ function SentimentMeter({ score }: { score: number }) {
   // -100..100 → 0..100%
   const pct = Math.round(((score + 100) / 200) * 100);
   const color =
-    score >= 40
-      ? "#10b981"
-      : score >= 0
-        ? "#94a3b8"
-        : score >= -40
-          ? "#f59e0b"
-          : "#ef4444";
+    score >= 40 ? "#10b981" : score >= 0 ? "#94a3b8" : score >= -40 ? "#f59e0b" : "#ef4444";
   return (
     <div className="space-y-1">
       <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-gradient-to-r from-red-500/20 via-slate-500/20 to-emerald-500/20">
@@ -125,13 +110,7 @@ function SentimentMeter({ score }: { score: number }) {
   );
 }
 
-function AgentCard({
-  reaction,
-  index,
-}: {
-  reaction: AgentReaction;
-  index: number;
-}) {
+function AgentCard({ reaction, index }: { reaction: AgentReaction; index: number }) {
   const meta = AGENTS.find((a) => a.id === reaction.agentId)!;
   const [expanded, setExpanded] = useState(false);
   const typed = useTypewriter(reaction.reaction, 10);
@@ -156,9 +135,7 @@ function AgentCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <p className="truncate text-sm font-semibold text-foreground">
-              {meta.name}
-            </p>
+            <p className="truncate text-sm font-semibold text-foreground">{meta.name}</p>
             <span
               className="inline-block h-1.5 w-1.5 rounded-full"
               style={{ backgroundColor: sentimentColor }}
@@ -219,9 +196,7 @@ function AgentCard({
         className="flex items-center justify-center gap-1 text-[10px] uppercase tracking-wider text-muted-foreground transition-colors hover:text-foreground"
       >
         {expanded ? "Hide details" : "Show concern & action"}
-        <ChevronDown
-          className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`}
-        />
+        <ChevronDown className={`h-3 w-3 transition-transform ${expanded ? "rotate-180" : ""}`} />
       </button>
     </motion.div>
   );
@@ -230,13 +205,7 @@ function AgentCard({
 function ConsensusGauge({ score }: { score: number }) {
   const pct = ((score + 100) / 200) * 100;
   const color =
-    score >= 40
-      ? "#10b981"
-      : score >= 0
-        ? "#94a3b8"
-        : score >= -40
-          ? "#f59e0b"
-          : "#ef4444";
+    score >= 40 ? "#10b981" : score >= 0 ? "#94a3b8" : score >= -40 ? "#f59e0b" : "#ef4444";
   const data = [{ name: "consensus", value: pct, fill: color }];
   return (
     <div className="relative h-40 w-full">
@@ -257,10 +226,7 @@ function ConsensusGauge({ score }: { score: number }) {
         </RadialBarChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pt-4">
-        <span
-          className="font-mono text-3xl font-bold tabular-nums"
-          style={{ color }}
-        >
+        <span className="font-mono text-3xl font-bold tabular-nums" style={{ color }}>
           {score > 0 ? `+${score}` : score}
         </span>
         <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -318,7 +284,10 @@ const THINKING_PHRASES = [
   "Sandra is checking covenants…",
 ];
 
-const UNAVAILABLE_COPY: Record<NonNullable<StakeholderResult["unavailableReason"]>, { title: string; body: string }> = {
+const UNAVAILABLE_COPY: Record<
+  NonNullable<StakeholderResult["unavailableReason"]>,
+  { title: string; body: string }
+> = {
   credits: {
     title: "AI credits exhausted",
     body: "The war room simulation is paused until credits are added in workspace settings. Forecasts and charts remain available.",
@@ -341,10 +310,7 @@ function LoadingRoom() {
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [pulseIdx, setPulseIdx] = useState(0);
   useEffect(() => {
-    const t1 = setInterval(
-      () => setPhraseIdx((i) => (i + 1) % THINKING_PHRASES.length),
-      1400,
-    );
+    const t1 = setInterval(() => setPhraseIdx((i) => (i + 1) % THINKING_PHRASES.length), 1400);
     const t2 = setInterval(() => setPulseIdx((i) => (i + 1) % AGENTS.length), 350);
     return () => {
       clearInterval(t1);
@@ -367,9 +333,7 @@ function LoadingRoom() {
             >
               {initials(a.name)}
             </motion.div>
-            <span className="text-[10px] text-muted-foreground">
-              {a.name.split(" ")[0]}
-            </span>
+            <span className="text-[10px] text-muted-foreground">{a.name.split(" ")[0]}</span>
           </div>
         ))}
       </div>
@@ -388,14 +352,7 @@ function LoadingRoom() {
   );
 }
 
-export function StakeholderPanel({
-  scenarioName,
-  levers,
-  data,
-  mc,
-  narrative,
-  onResult,
-}: Props) {
+export function StakeholderPanel({ scenarioName, levers, data, mc, narrative, onResult }: Props) {
   const generate = useServerFn(simulateStakeholders);
   const [result, setResult] = useState<StakeholderResult | null>(null);
   const [loading, setLoading] = useState(false);
@@ -480,10 +437,7 @@ export function StakeholderPanel({
 
   // sort: most alarmed first
   const sorted = useMemo(
-    () =>
-      result
-        ? [...result.reactions].sort((a, b) => a.sentimentScore - b.sentimentScore)
-        : [],
+    () => (result ? [...result.reactions].sort((a, b) => a.sentimentScore - b.sentimentScore) : []),
     [result],
   );
 
@@ -501,8 +455,7 @@ export function StakeholderPanel({
             variant="outline"
             className="gap-1 rounded-full border-white/15 bg-white/[0.03] text-[10px] uppercase tracking-wider text-muted-foreground"
           >
-            <Fish className="h-2.5 w-2.5" />
-            5 agents analyzing
+            <Fish className="h-2.5 w-2.5" />5 agents analyzing
           </Badge>
         </div>
         <Button
@@ -547,10 +500,7 @@ export function StakeholderPanel({
 
         {!loading && !error && result && !result.unavailableReason && (
           <>
-            <motion.div
-              layout
-              className="grid grid-cols-1 gap-3 md:grid-cols-2"
-            >
+            <motion.div layout className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <AnimatePresence>
                 {sorted.map((r, i) => (
                   <AgentCard key={r.agentId} reaction={r} index={i} />

@@ -7,11 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SlidersHorizontal, RotateCcw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  DEFAULT_LEVERS,
-  PRESETS,
-  type Levers,
-} from "@/lib/cashflow";
+import { DEFAULT_LEVERS, PRESETS, type Levers } from "@/lib/cashflow";
 
 interface Props {
   levers: Levers;
@@ -26,7 +22,15 @@ const TONE_CLS: Record<Tone, string> = {
   bad: "bg-negative/15 text-negative border-negative/30",
 };
 
-function PulseBadge({ value, tone, children }: { value: string | number | boolean; tone: Tone; children: React.ReactNode }) {
+function PulseBadge({
+  value,
+  tone,
+  children,
+}: {
+  value: string | number | boolean;
+  tone: Tone;
+  children: React.ReactNode;
+}) {
   return (
     <AnimatePresence mode="popLayout">
       <motion.div
@@ -36,7 +40,10 @@ function PulseBadge({ value, tone, children }: { value: string | number | boolea
         exit={{ scale: 0.85, opacity: 0 }}
         transition={{ type: "spring", stiffness: 500, damping: 25 }}
       >
-        <Badge variant="outline" className={`rounded-full border font-mono text-xs tabular-nums ${TONE_CLS[tone]}`}>
+        <Badge
+          variant="outline"
+          className={`rounded-full border font-mono text-xs tabular-nums ${TONE_CLS[tone]}`}
+        >
           {children}
         </Badge>
       </motion.div>
@@ -63,7 +70,9 @@ function LeverShell({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-              <span aria-hidden className="text-base leading-none">{emoji}</span>
+              <span aria-hidden className="text-base leading-none">
+                {emoji}
+              </span>
               {label}
             </p>
             <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">{description}</p>
@@ -88,40 +97,46 @@ export function ScenarioControls({ levers, onChange }: Props) {
     leversRef.current = levers;
   }, [levers]);
 
-  const applyPreset = useCallback((target: Levers) => {
-    const numericKeys: (keyof Levers)[] = [
-      "paymentDelay",
-      "newHires",
-      "supplierIncrease",
-      "revenueShift",
-      "creditLineAmount",
-      "fxShift",
-      "churnRate",
-    ];
+  const applyPreset = useCallback(
+    (target: Levers) => {
+      const numericKeys: (keyof Levers)[] = [
+        "paymentDelay",
+        "newHires",
+        "supplierIncrease",
+        "revenueShift",
+        "creditLineAmount",
+        "fxShift",
+        "churnRate",
+      ];
 
-    // Snapshot starting state
-    const start = { ...leversRef.current };
-    const controls = numericKeys.map((k) => {
-      const from = start[k] as number;
-      const to = target[k] as number;
-      return animate(from, to, {
-        duration: 0.6,
-        ease: "easeInOut",
-        onUpdate: (v) => {
-          leversRef.current = { ...leversRef.current, [k]: k === "churnRate" ? Math.round(v * 2) / 2 : Math.round(v) };
-          onChange({ ...leversRef.current });
-        },
+      // Snapshot starting state
+      const start = { ...leversRef.current };
+      const controls = numericKeys.map((k) => {
+        const from = start[k] as number;
+        const to = target[k] as number;
+        return animate(from, to, {
+          duration: 0.6,
+          ease: "easeInOut",
+          onUpdate: (v) => {
+            leversRef.current = {
+              ...leversRef.current,
+              [k]: k === "churnRate" ? Math.round(v * 2) / 2 : Math.round(v),
+            };
+            onChange({ ...leversRef.current });
+          },
+        });
       });
-    });
 
-    // Toggle creditLineOn at the start so the sub-slider can animate.
-    if (target.creditLineOn !== start.creditLineOn) {
-      leversRef.current = { ...leversRef.current, creditLineOn: target.creditLineOn };
-      onChange({ ...leversRef.current });
-    }
+      // Toggle creditLineOn at the start so the sub-slider can animate.
+      if (target.creditLineOn !== start.creditLineOn) {
+        leversRef.current = { ...leversRef.current, creditLineOn: target.creditLineOn };
+        onChange({ ...leversRef.current });
+      }
 
-    return () => controls.forEach((c) => c.stop());
-  }, [onChange]);
+      return () => controls.forEach((c) => c.stop());
+    },
+    [onChange],
+  );
 
   const activeCount = (Object.keys(DEFAULT_LEVERS) as (keyof Levers)[]).filter(
     (k) => levers[k] !== DEFAULT_LEVERS[k],
@@ -174,7 +189,13 @@ export function ScenarioControls({ levers, onChange }: Props) {
             </PulseBadge>
           }
         >
-          <Slider value={[levers.paymentDelay]} min={0} max={90} step={5} onValueChange={([v]) => update("paymentDelay", v)} />
+          <Slider
+            value={[levers.paymentDelay]}
+            min={0}
+            max={90}
+            step={5}
+            onValueChange={([v]) => update("paymentDelay", v)}
+          />
         </LeverShell>
 
         {/* 2. New Hires */}
@@ -191,7 +212,13 @@ export function ScenarioControls({ levers, onChange }: Props) {
             </PulseBadge>
           }
         >
-          <Slider value={[levers.newHires]} min={0} max={20} step={1} onValueChange={([v]) => update("newHires", v)} />
+          <Slider
+            value={[levers.newHires]}
+            min={0}
+            max={20}
+            step={1}
+            onValueChange={([v]) => update("newHires", v)}
+          />
         </LeverShell>
 
         {/* 3. Supplier */}
@@ -202,13 +229,25 @@ export function ScenarioControls({ levers, onChange }: Props) {
           badge={
             <PulseBadge
               value={levers.supplierIncrease}
-              tone={levers.supplierIncrease >= 20 ? "bad" : levers.supplierIncrease >= 10 ? "warn" : "good"}
+              tone={
+                levers.supplierIncrease >= 20
+                  ? "bad"
+                  : levers.supplierIncrease >= 10
+                    ? "warn"
+                    : "good"
+              }
             >
               +{levers.supplierIncrease}%
             </PulseBadge>
           }
         >
-          <Slider value={[levers.supplierIncrease]} min={0} max={30} step={1} onValueChange={([v]) => update("supplierIncrease", v)} />
+          <Slider
+            value={[levers.supplierIncrease]}
+            min={0}
+            max={30}
+            step={1}
+            onValueChange={([v]) => update("supplierIncrease", v)}
+          />
         </LeverShell>
 
         {/* 4. Revenue */}
@@ -219,13 +258,22 @@ export function ScenarioControls({ levers, onChange }: Props) {
           badge={
             <PulseBadge
               value={levers.revenueShift}
-              tone={levers.revenueShift <= -20 ? "bad" : levers.revenueShift <= -10 ? "warn" : "good"}
+              tone={
+                levers.revenueShift <= -20 ? "bad" : levers.revenueShift <= -10 ? "warn" : "good"
+              }
             >
-              {levers.revenueShift > 0 ? "+" : ""}{levers.revenueShift}%
+              {levers.revenueShift > 0 ? "+" : ""}
+              {levers.revenueShift}%
             </PulseBadge>
           }
         >
-          <Slider value={[levers.revenueShift]} min={-40} max={20} step={2} onValueChange={([v]) => update("revenueShift", v)} />
+          <Slider
+            value={[levers.revenueShift]}
+            min={-40}
+            max={20}
+            step={2}
+            onValueChange={([v]) => update("revenueShift", v)}
+          />
         </LeverShell>
 
         {/* 5. Credit Line */}
@@ -239,7 +287,9 @@ export function ScenarioControls({ levers, onChange }: Props) {
                 €{(levers.creditLineAmount / 1000).toFixed(0)}k buffer
               </PulseBadge>
             ) : (
-              <PulseBadge value="off" tone="bad">OFF</PulseBadge>
+              <PulseBadge value="off" tone="bad">
+                OFF
+              </PulseBadge>
             )
           }
         >
@@ -287,13 +337,26 @@ export function ScenarioControls({ levers, onChange }: Props) {
           badge={
             <PulseBadge
               value={levers.fxShift}
-              tone={Math.abs(levers.fxShift) >= 15 ? "alert" : Math.abs(levers.fxShift) >= 10 ? "warn" : "good"}
+              tone={
+                Math.abs(levers.fxShift) >= 15
+                  ? "alert"
+                  : Math.abs(levers.fxShift) >= 10
+                    ? "warn"
+                    : "good"
+              }
             >
-              {levers.fxShift > 0 ? "+" : ""}{levers.fxShift}%
+              {levers.fxShift > 0 ? "+" : ""}
+              {levers.fxShift}%
             </PulseBadge>
           }
         >
-          <Slider value={[levers.fxShift]} min={-20} max={20} step={1} onValueChange={([v]) => update("fxShift", v)} />
+          <Slider
+            value={[levers.fxShift]}
+            min={-20}
+            max={20}
+            step={1}
+            onValueChange={([v]) => update("fxShift", v)}
+          />
         </LeverShell>
 
         {/* 7. Churn */}
@@ -310,7 +373,13 @@ export function ScenarioControls({ levers, onChange }: Props) {
             </PulseBadge>
           }
         >
-          <Slider value={[levers.churnRate]} min={0} max={15} step={0.5} onValueChange={([v]) => update("churnRate", v)} />
+          <Slider
+            value={[levers.churnRate]}
+            min={0}
+            max={15}
+            step={0.5}
+            onValueChange={([v]) => update("churnRate", v)}
+          />
         </LeverShell>
 
         {/* Presets */}

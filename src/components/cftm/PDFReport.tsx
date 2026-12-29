@@ -49,8 +49,7 @@ const pageStyle: React.CSSProperties = {
   color: "#f5f5fa",
   padding: 40,
   boxSizing: "border-box",
-  fontFamily:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+  fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
   display: "flex",
   flexDirection: "column",
   gap: 16,
@@ -91,23 +90,13 @@ function MiniSparkline({ data }: { data: MonthData[] }) {
       {/* axes */}
       <line x1="0" y1={zeroY} x2={W} y2={zeroY} stroke="#374151" strokeDasharray="4 4" />
       {/* fill */}
-      <polygon
-        points={`0,${H} ${points} ${W},${H}`}
-        fill="url(#pdfGradient)"
-      />
+      <polygon points={`0,${H} ${points} ${W},${H}`} fill="url(#pdfGradient)" />
       <polyline points={points} fill="none" stroke="#6366F1" strokeWidth="3" />
       {/* month labels */}
       {data.map((d, i) => {
         const x = (i / (values.length - 1)) * W;
         return (
-          <text
-            key={i}
-            x={x}
-            y={H - 4}
-            textAnchor="middle"
-            fontSize="10"
-            fill="#6b7280"
-          >
+          <text key={i} x={x} y={H - 4} textAnchor="middle" fontSize="10" fill="#6b7280">
             {d.month}
           </text>
         );
@@ -116,15 +105,7 @@ function MiniSparkline({ data }: { data: MonthData[] }) {
   );
 }
 
-function KpiBox({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: string;
-  color: string;
-}) {
+function KpiBox({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div
       style={{
@@ -135,7 +116,9 @@ function KpiBox({
         padding: "16px 18px",
       }}
     >
-      <div style={{ fontSize: 10, color: "#a3a3b5", textTransform: "uppercase", letterSpacing: 1.5 }}>
+      <div
+        style={{ fontSize: 10, color: "#a3a3b5", textTransform: "uppercase", letterSpacing: 1.5 }}
+      >
         {label}
       </div>
       <div style={{ fontSize: 26, fontWeight: 700, color, marginTop: 6 }}>{value}</div>
@@ -288,268 +271,352 @@ function AgentMiniCard({ r }: { r: AgentReaction }) {
   );
 }
 
-export const PDFReport = forwardRef<HTMLDivElement, { report: PDFReportData }>(
-  function PDFReport({ report }, ref) {
-    const { scenarioName, company, levers, data, mc, narrative, stakeholders } = report;
+export const PDFReport = forwardRef<HTMLDivElement, { report: PDFReportData }>(function PDFReport(
+  { report },
+  ref,
+) {
+  const { scenarioName, company, levers, data, mc, narrative, stakeholders } = report;
 
-    const kpis = useMemo(() => {
-      const endYear = data[data.length - 1].cumulativeCash;
-      const lowest = data.reduce(
-        (m, d) => (d.cumulativeCash < m.cumulativeCash ? d : m),
-        data[0],
-      );
-      const inflow = data.reduce((s, d) => s + d.inflow, 0);
-      const outflow = data.reduce((s, d) => s + d.outflow, 0);
-      return {
-        endYear,
-        net: inflow - outflow,
-        lowest,
-        runway: narrative?.cashRunwayMonths ?? null,
-      };
-    }, [data, narrative]);
+  const kpis = useMemo(() => {
+    const endYear = data[data.length - 1].cumulativeCash;
+    const lowest = data.reduce((m, d) => (d.cumulativeCash < m.cumulativeCash ? d : m), data[0]);
+    const inflow = data.reduce((s, d) => s + d.inflow, 0);
+    const outflow = data.reduce((s, d) => s + d.outflow, 0);
+    return {
+      endYear,
+      net: inflow - outflow,
+      lowest,
+      runway: narrative?.cashRunwayMonths ?? null,
+    };
+  }, [data, narrative]);
 
-    const today = new Date().toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
+  const today = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
 
-    const urgency = narrative?.urgency ?? "low";
-    const urgencyColor = URGENCY_COLORS[urgency];
+  const urgency = narrative?.urgency ?? "low";
+  const urgencyColor = URGENCY_COLORS[urgency];
 
-    return (
-      <div
-        ref={ref}
-        style={{
-          position: "fixed",
-          left: -10000,
-          top: 0,
-          zIndex: -1,
-          pointerEvents: "none",
-        }}
-        aria-hidden
-      >
-        {/* PAGE 1 — EXECUTIVE SUMMARY */}
-        <div data-pdf-page style={pageStyle}>
+  return (
+    <div
+      ref={ref}
+      style={{
+        position: "fixed",
+        left: -10000,
+        top: 0,
+        zIndex: -1,
+        pointerEvents: "none",
+      }}
+      aria-hidden
+    >
+      {/* PAGE 1 — EXECUTIVE SUMMARY */}
+      <div data-pdf-page style={pageStyle}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            borderBottom: "1px solid rgba(255,255,255,0.1)",
+            paddingBottom: 14,
+          }}
+        >
+          <div>
+            <div
+              style={{
+                fontSize: 11,
+                color: "#a3a3b5",
+                letterSpacing: 3,
+                textTransform: "uppercase",
+              }}
+            >
+              Cash Flow Time Machine
+            </div>
+            <div style={{ fontSize: 32, fontWeight: 700, marginTop: 4 }}>Scenario Report</div>
+          </div>
+          <div style={{ textAlign: "right", fontSize: 11, color: "#cbd5e1", lineHeight: 1.6 }}>
+            <div style={{ fontWeight: 600, color: "#fff" }}>{company}</div>
+            <div>{today}</div>
+            <div style={{ color: "#a3a3b5" }}>
+              Scenario: <span style={{ color: "#fff" }}>{scenarioName}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* KPI BOXES */}
+        <div>
+          <div style={sectionTitle}>KPI Summary</div>
+          <div style={{ display: "flex", gap: 12 }}>
+            <KpiBox
+              label="End-Year Cash"
+              value={fmtShort(kpis.endYear)}
+              color={kpis.endYear >= 0 ? "#10b981" : "#ef4444"}
+            />
+            <KpiBox
+              label="Net Cash Flow"
+              value={fmtShort(kpis.net)}
+              color={kpis.net >= 0 ? "#10b981" : "#ef4444"}
+            />
+            <KpiBox
+              label="Lowest Month"
+              value={`${kpis.lowest.month} · ${fmtShort(kpis.lowest.cumulativeCash)}`}
+              color={kpis.lowest.cumulativeCash >= 0 ? "#f59e0b" : "#ef4444"}
+            />
+            <KpiBox
+              label="Cash Runway"
+              value={kpis.runway === null ? "∞ Indefinite" : `${kpis.runway} mo`}
+              color={kpis.runway === null ? "#10b981" : "#ef4444"}
+            />
+          </div>
+        </div>
+
+        {/* PARAMETERS + NARRATIVE */}
+        <div style={{ display: "flex", gap: 16, flex: 1, minHeight: 0 }}>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+            <div style={sectionTitle}>Scenario Parameters</div>
+            <div
+              style={{
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.08)",
+                borderRadius: 12,
+                padding: 14,
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: 8,
+              }}
+            >
+              {(Object.keys(LEVER_LABELS) as (keyof Levers)[]).map((k) => (
+                <div
+                  key={k}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontSize: 11,
+                    padding: "4px 6px",
+                    borderBottom: "1px solid rgba(255,255,255,0.05)",
+                  }}
+                >
+                  <span style={{ color: "#cbd5e1" }}>{LEVER_LABELS[k].label}</span>
+                  <span style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
+                    {LEVER_LABELS[k].format(levers[k])}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ flex: 1.4, display: "flex", flexDirection: "column" }}>
+            <div style={sectionTitle}>AI CFO Brief</div>
+            <div
+              style={{
+                background: "rgba(255,255,255,0.03)",
+                border: `1px solid ${urgencyColor}40`,
+                borderRadius: 12,
+                padding: 14,
+                flex: 1,
+                display: "flex",
+                flexDirection: "column",
+                gap: 10,
+                minHeight: 0,
+              }}
+            >
+              <div>
+                <span
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 700,
+                    textTransform: "uppercase",
+                    letterSpacing: 1.5,
+                    color: urgencyColor,
+                    background: `${urgencyColor}1A`,
+                    border: `1px solid ${urgencyColor}40`,
+                    padding: "3px 8px",
+                    borderRadius: 6,
+                  }}
+                >
+                  {urgency} urgency
+                </span>
+              </div>
+              <div style={{ fontSize: 16, fontWeight: 700, fontStyle: "italic" }}>
+                {narrative?.headline ?? "AI brief not yet generated."}
+              </div>
+              <div style={{ fontSize: 11, color: "#cbd5e1", lineHeight: 1.5 }}>
+                {narrative?.summary ??
+                  "Generate the AI brief in the app before exporting for the most insight-rich report."}
+              </div>
+              <div style={{ display: "flex", gap: 10, marginTop: "auto" }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 10, color: "#fca5a5", fontWeight: 700, marginBottom: 4 }}>
+                    ⚠ KEY RISKS
+                  </div>
+                  {(narrative?.risks ?? []).map((r, i) => (
+                    <div key={i} style={{ fontSize: 10, color: "#e5e7eb", marginBottom: 3 }}>
+                      {i + 1}. {r}
+                    </div>
+                  ))}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 10, color: "#86efac", fontWeight: 700, marginBottom: 4 }}>
+                    ✓ RECOMMENDATIONS
+                  </div>
+                  {(narrative?.recommendations ?? []).map((r, i) => (
+                    <div key={i} style={{ fontSize: 10, color: "#e5e7eb", marginBottom: 3 }}>
+                      {i + 1}. {r}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ fontSize: 9, color: "#6b7280", textAlign: "center" }}>
+          Page 1 / 3 · Generated by Cash Flow Time Machine
+        </div>
+      </div>
+
+      {/* PAGE 2 — CHARTS & ANALYSIS */}
+      <div data-pdf-page style={pageStyle}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ fontSize: 22, fontWeight: 700 }}>📈 Charts & Risk Analysis</div>
+          <div style={{ fontSize: 11, color: "#a3a3b5" }}>
+            {scenarioName} · {today}
+          </div>
+        </div>
+
+        <div>
+          <div style={sectionTitle}>12-Month Cumulative Cash</div>
           <div
             style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
-              borderBottom: "1px solid rgba(255,255,255,0.1)",
-              paddingBottom: 14,
+              background: "rgba(255,255,255,0.02)",
+              border: "1px solid rgba(255,255,255,0.08)",
+              borderRadius: 12,
+              padding: 14,
             }}
           >
-            <div>
-              <div
-                style={{
-                  fontSize: 11,
-                  color: "#a3a3b5",
-                  letterSpacing: 3,
-                  textTransform: "uppercase",
-                }}
-              >
-                Cash Flow Time Machine
-              </div>
-              <div style={{ fontSize: 32, fontWeight: 700, marginTop: 4 }}>
-                Scenario Report
-              </div>
-            </div>
-            <div style={{ textAlign: "right", fontSize: 11, color: "#cbd5e1", lineHeight: 1.6 }}>
-              <div style={{ fontWeight: 600, color: "#fff" }}>{company}</div>
-              <div>{today}</div>
-              <div style={{ color: "#a3a3b5" }}>
-                Scenario: <span style={{ color: "#fff" }}>{scenarioName}</span>
-              </div>
-            </div>
+            <MiniSparkline data={data} />
           </div>
+        </div>
 
-          {/* KPI BOXES */}
+        {mc && (
           <div>
-            <div style={sectionTitle}>KPI Summary</div>
-            <div style={{ display: "flex", gap: 12 }}>
-              <KpiBox
-                label="End-Year Cash"
-                value={fmtShort(kpis.endYear)}
-                color={kpis.endYear >= 0 ? "#10b981" : "#ef4444"}
-              />
-              <KpiBox
-                label="Net Cash Flow"
-                value={fmtShort(kpis.net)}
-                color={kpis.net >= 0 ? "#10b981" : "#ef4444"}
-              />
-              <KpiBox
-                label="Lowest Month"
-                value={`${kpis.lowest.month} · ${fmtShort(kpis.lowest.cumulativeCash)}`}
-                color={kpis.lowest.cumulativeCash >= 0 ? "#f59e0b" : "#ef4444"}
-              />
-              <KpiBox
-                label="Cash Runway"
-                value={kpis.runway === null ? "∞ Indefinite" : `${kpis.runway} mo`}
-                color={kpis.runway === null ? "#10b981" : "#ef4444"}
-              />
+            <div style={sectionTitle}>Monte Carlo Probability of Negative Cash</div>
+            <HeatRow mc={mc} />
+            <div style={{ fontSize: 10, color: "#a3a3b5", marginTop: 6 }}>
+              Median EOY: {fmtShort(mc.summary.medianEndYear)} · p10:{" "}
+              {fmtShort(mc.summary.worstCaseEndYear)} · p90: {fmtShort(mc.summary.bestCaseEndYear)}{" "}
+              · Max P(negative): {Math.round(mc.summary.maxProbabilityNegative * 100)}%
             </div>
           </div>
+        )}
 
-          {/* PARAMETERS + NARRATIVE */}
+        {stakeholders && (
           <div style={{ display: "flex", gap: 16, flex: 1, minHeight: 0 }}>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-              <div style={sectionTitle}>Scenario Parameters</div>
+            <div
+              style={{
+                flex: 1,
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.08)",
+                borderRadius: 12,
+                padding: 16,
+                display: "flex",
+                flexDirection: "column",
+                gap: 8,
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <div style={sectionTitle}>Stakeholder Consensus</div>
               <div
                 style={{
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid rgba(255,255,255,0.08)",
-                  borderRadius: 12,
-                  padding: 14,
-                  display: "grid",
-                  gridTemplateColumns: "1fr 1fr",
-                  gap: 8,
+                  fontSize: 56,
+                  fontWeight: 700,
+                  color: stakeholders.consensus.averageSentiment >= 0 ? "#10b981" : "#ef4444",
+                  fontVariantNumeric: "tabular-nums",
                 }}
               >
-                {(Object.keys(LEVER_LABELS) as (keyof Levers)[]).map((k) => (
-                  <div
-                    key={k}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      fontSize: 11,
-                      padding: "4px 6px",
-                      borderBottom: "1px solid rgba(255,255,255,0.05)",
-                    }}
-                  >
-                    <span style={{ color: "#cbd5e1" }}>{LEVER_LABELS[k].label}</span>
-                    <span style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
-                      {LEVER_LABELS[k].format(levers[k])}
-                    </span>
+                {stakeholders.consensus.averageSentiment > 0
+                  ? `+${stakeholders.consensus.averageSentiment}`
+                  : stakeholders.consensus.averageSentiment}
+              </div>
+              <div style={{ fontSize: 11, color: "#cbd5e1", textAlign: "center", maxWidth: 320 }}>
+                {stakeholders.consensus.recommendation}
+              </div>
+            </div>
+            <div
+              style={{ flex: 1.6, display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }}
+            >
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "#86efac", marginBottom: 4 }}>
+                  ✓ POINTS OF AGREEMENT
+                </div>
+                {stakeholders.consensus.agreements.map((a, i) => (
+                  <div key={i} style={{ fontSize: 11, color: "#e5e7eb", marginBottom: 2 }}>
+                    • {a}
+                  </div>
+                ))}
+              </div>
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: "#fcd34d", marginBottom: 4 }}>
+                  ⚡ POINTS OF CONFLICT
+                </div>
+                {stakeholders.consensus.conflicts.map((c, i) => (
+                  <div key={i} style={{ fontSize: 11, color: "#e5e7eb", marginBottom: 2 }}>
+                    • {c}
                   </div>
                 ))}
               </div>
             </div>
-
-            <div style={{ flex: 1.4, display: "flex", flexDirection: "column" }}>
-              <div style={sectionTitle}>AI CFO Brief</div>
-              <div
-                style={{
-                  background: "rgba(255,255,255,0.03)",
-                  border: `1px solid ${urgencyColor}40`,
-                  borderRadius: 12,
-                  padding: 14,
-                  flex: 1,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: 10,
-                  minHeight: 0,
-                }}
-              >
-                <div>
-                  <span
-                    style={{
-                      fontSize: 10,
-                      fontWeight: 700,
-                      textTransform: "uppercase",
-                      letterSpacing: 1.5,
-                      color: urgencyColor,
-                      background: `${urgencyColor}1A`,
-                      border: `1px solid ${urgencyColor}40`,
-                      padding: "3px 8px",
-                      borderRadius: 6,
-                    }}
-                  >
-                    {urgency} urgency
-                  </span>
-                </div>
-                <div style={{ fontSize: 16, fontWeight: 700, fontStyle: "italic" }}>
-                  {narrative?.headline ?? "AI brief not yet generated."}
-                </div>
-                <div style={{ fontSize: 11, color: "#cbd5e1", lineHeight: 1.5 }}>
-                  {narrative?.summary ?? "Generate the AI brief in the app before exporting for the most insight-rich report."}
-                </div>
-                <div style={{ display: "flex", gap: 10, marginTop: "auto" }}>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 10, color: "#fca5a5", fontWeight: 700, marginBottom: 4 }}>
-                      ⚠ KEY RISKS
-                    </div>
-                    {(narrative?.risks ?? []).map((r, i) => (
-                      <div key={i} style={{ fontSize: 10, color: "#e5e7eb", marginBottom: 3 }}>
-                        {i + 1}. {r}
-                      </div>
-                    ))}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 10, color: "#86efac", fontWeight: 700, marginBottom: 4 }}>
-                      ✓ RECOMMENDATIONS
-                    </div>
-                    {(narrative?.recommendations ?? []).map((r, i) => (
-                      <div key={i} style={{ fontSize: 10, color: "#e5e7eb", marginBottom: 3 }}>
-                        {i + 1}. {r}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
+        )}
 
-          <div style={{ fontSize: 9, color: "#6b7280", textAlign: "center" }}>
-            Page 1 / 3 · Generated by Cash Flow Time Machine
+        <div style={{ fontSize: 9, color: "#6b7280", textAlign: "center" }}>Page 2 / 3</div>
+      </div>
+
+      {/* PAGE 3 — STAKEHOLDER ANALYSIS */}
+      <div data-pdf-page style={pageStyle}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ fontSize: 22, fontWeight: 700 }}>👥 Stakeholder War Room</div>
+          <div style={{ fontSize: 11, color: "#a3a3b5" }}>
+            {scenarioName} · {today}
           </div>
         </div>
 
-        {/* PAGE 2 — CHARTS & ANALYSIS */}
-        <div data-pdf-page style={pageStyle}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ fontSize: 22, fontWeight: 700 }}>📈 Charts & Risk Analysis</div>
-            <div style={{ fontSize: 11, color: "#a3a3b5" }}>{scenarioName} · {today}</div>
-          </div>
-
-          <div>
-            <div style={sectionTitle}>12-Month Cumulative Cash</div>
-            <div
-              style={{
-                background: "rgba(255,255,255,0.02)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                borderRadius: 12,
-                padding: 14,
-              }}
-            >
-              <MiniSparkline data={data} />
+        {stakeholders ? (
+          <>
+            <div style={{ display: "flex", gap: 12, flex: 1 }}>
+              {stakeholders.reactions.slice(0, 3).map((r) => (
+                <AgentMiniCard key={r.agentId} r={r} />
+              ))}
             </div>
-          </div>
-
-          {mc && (
-            <div>
-              <div style={sectionTitle}>Monte Carlo Probability of Negative Cash</div>
-              <HeatRow mc={mc} />
-              <div style={{ fontSize: 10, color: "#a3a3b5", marginTop: 6 }}>
-                Median EOY: {fmtShort(mc.summary.medianEndYear)} · p10: {fmtShort(mc.summary.worstCaseEndYear)} · p90:{" "}
-                {fmtShort(mc.summary.bestCaseEndYear)} · Max P(negative): {Math.round(mc.summary.maxProbabilityNegative * 100)}%
-              </div>
-            </div>
-          )}
-
-          {stakeholders && (
-            <div style={{ display: "flex", gap: 16, flex: 1, minHeight: 0 }}>
+            <div style={{ display: "flex", gap: 12, flex: 1 }}>
+              {stakeholders.reactions.slice(3, 5).map((r) => (
+                <AgentMiniCard key={r.agentId} r={r} />
+              ))}
               <div
                 style={{
                   flex: 1,
-                  background: "rgba(255,255,255,0.03)",
-                  border: "1px solid rgba(255,255,255,0.08)",
+                  background:
+                    "linear-gradient(135deg, rgba(99,102,241,0.12), rgba(99,102,241,0.04))",
+                  border: "1px solid rgba(99,102,241,0.3)",
                   borderRadius: 12,
                   padding: 16,
                   display: "flex",
                   flexDirection: "column",
                   gap: 8,
-                  justifyContent: "center",
-                  alignItems: "center",
                 }}
               >
-                <div style={sectionTitle}>Stakeholder Consensus</div>
+                <div
+                  style={{ fontSize: 10, color: "#a5b4fc", fontWeight: 700, letterSpacing: 1.5 }}
+                >
+                  ROOM SYNTHESIS
+                </div>
                 <div
                   style={{
-                    fontSize: 56,
+                    fontSize: 36,
                     fontWeight: 700,
-                    color:
-                      stakeholders.consensus.averageSentiment >= 0 ? "#10b981" : "#ef4444",
+                    color: stakeholders.consensus.averageSentiment >= 0 ? "#10b981" : "#ef4444",
                     fontVariantNumeric: "tabular-nums",
                   }}
                 >
@@ -557,103 +624,32 @@ export const PDFReport = forwardRef<HTMLDivElement, { report: PDFReportData }>(
                     ? `+${stakeholders.consensus.averageSentiment}`
                     : stakeholders.consensus.averageSentiment}
                 </div>
-                <div style={{ fontSize: 11, color: "#cbd5e1", textAlign: "center", maxWidth: 320 }}>
+                <div
+                  style={{ fontSize: 10, color: "#cbd5e1", fontStyle: "italic", lineHeight: 1.5 }}
+                >
                   {stakeholders.consensus.recommendation}
                 </div>
               </div>
-              <div style={{ flex: 1.6, display: "flex", flexDirection: "column", gap: 10, minHeight: 0 }}>
-                <div>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: "#86efac", marginBottom: 4 }}>
-                    ✓ POINTS OF AGREEMENT
-                  </div>
-                  {stakeholders.consensus.agreements.map((a, i) => (
-                    <div key={i} style={{ fontSize: 11, color: "#e5e7eb", marginBottom: 2 }}>
-                      • {a}
-                    </div>
-                  ))}
-                </div>
-                <div>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: "#fcd34d", marginBottom: 4 }}>
-                    ⚡ POINTS OF CONFLICT
-                  </div>
-                  {stakeholders.consensus.conflicts.map((c, i) => (
-                    <div key={i} style={{ fontSize: 11, color: "#e5e7eb", marginBottom: 2 }}>
-                      • {c}
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
-          )}
-
-          <div style={{ fontSize: 9, color: "#6b7280", textAlign: "center" }}>
-            Page 2 / 3
+          </>
+        ) : (
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#a3a3b5",
+            }}
+          >
+            Stakeholder analysis not yet generated.
           </div>
-        </div>
+        )}
 
-        {/* PAGE 3 — STAKEHOLDER ANALYSIS */}
-        <div data-pdf-page style={pageStyle}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <div style={{ fontSize: 22, fontWeight: 700 }}>👥 Stakeholder War Room</div>
-            <div style={{ fontSize: 11, color: "#a3a3b5" }}>{scenarioName} · {today}</div>
-          </div>
-
-          {stakeholders ? (
-            <>
-              <div style={{ display: "flex", gap: 12, flex: 1 }}>
-                {stakeholders.reactions.slice(0, 3).map((r) => (
-                  <AgentMiniCard key={r.agentId} r={r} />
-                ))}
-              </div>
-              <div style={{ display: "flex", gap: 12, flex: 1 }}>
-                {stakeholders.reactions.slice(3, 5).map((r) => (
-                  <AgentMiniCard key={r.agentId} r={r} />
-                ))}
-                <div
-                  style={{
-                    flex: 1,
-                    background: "linear-gradient(135deg, rgba(99,102,241,0.12), rgba(99,102,241,0.04))",
-                    border: "1px solid rgba(99,102,241,0.3)",
-                    borderRadius: 12,
-                    padding: 16,
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 8,
-                  }}
-                >
-                  <div style={{ fontSize: 10, color: "#a5b4fc", fontWeight: 700, letterSpacing: 1.5 }}>
-                    ROOM SYNTHESIS
-                  </div>
-                  <div
-                    style={{
-                      fontSize: 36,
-                      fontWeight: 700,
-                      color:
-                        stakeholders.consensus.averageSentiment >= 0 ? "#10b981" : "#ef4444",
-                      fontVariantNumeric: "tabular-nums",
-                    }}
-                  >
-                    {stakeholders.consensus.averageSentiment > 0
-                      ? `+${stakeholders.consensus.averageSentiment}`
-                      : stakeholders.consensus.averageSentiment}
-                  </div>
-                  <div style={{ fontSize: 10, color: "#cbd5e1", fontStyle: "italic", lineHeight: 1.5 }}>
-                    {stakeholders.consensus.recommendation}
-                  </div>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", color: "#a3a3b5" }}>
-              Stakeholder analysis not yet generated.
-            </div>
-          )}
-
-          <div style={{ fontSize: 9, color: "#6b7280", textAlign: "center" }}>
-            Page 3 / 3 · Confidential — Internal Board Use
-          </div>
+        <div style={{ fontSize: 9, color: "#6b7280", textAlign: "center" }}>
+          Page 3 / 3 · Confidential — Internal Board Use
         </div>
       </div>
-    );
-  },
-);
+    </div>
+  );
+});
