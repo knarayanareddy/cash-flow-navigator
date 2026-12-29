@@ -1,33 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
-
-const KpisSchema = z.object({
-  endYearCash: z.number(),
-  lowestCashMonth: z.string(),
-  lowestCashValue: z.number(),
-  totalInflow: z.number(),
-  totalOutflow: z.number(),
-  netCashFlow: z.number(),
-  monthsNegative: z.number(),
-});
-
-const InputSchema = z.object({
-  scenarioName: z.string().max(200).optional().default("Untitled Scenario"),
-  levers: z.record(z.string(), z.any()),
-  results: z.array(z.any()).max(60),
-  kpis: KpisSchema,
-  monteCarlo: z
-    .object({
-      iterations: z.number().optional(),
-      worstCaseEndYear: z.number(),
-      bestCaseEndYear: z.number(),
-      medianEndYear: z.number(),
-      maxProbabilityNegative: z.number(),
-      dangerMonths: z.array(z.string()),
-      perMonthNegative: z.array(z.object({ month: z.string(), probability: z.number() })).optional(),
-    })
-    .optional(),
-});
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { NarrativeInputSchema, type NarrativeInput } from "./aiSchemas";
+import { checkAiRateLimit } from "./rateLimit";
 
 export interface NarrativeResult {
   headline: string;
@@ -39,11 +13,17 @@ export interface NarrativeResult {
   unavailableReason?: "credits" | "rate_limit" | "configuration" | "gateway";
 }
 
-function unavailableNarrative(reason: NonNullable<NarrativeResult["unavailableReason"]>): NarrativeResult {
-  const copy: Record<NonNullable<NarrativeResult["unavailableReason"]>, { headline: string; summary: string }> = {
+function unavailableNarrative(
+  reason: NonNullable<NarrativeResult["unavailableReason"]>,
+): NarrativeResult {
+  const copy: Record<
+    NonNullable<NarrativeResult["unavailableReason"]>,
+    { headline: string; summary: string }
+  > = {
     credits: {
       headline: "AI credits are exhausted",
-      summary: "The forecast is still available, but the AI CFO brief is paused until credits are added in workspace settings.",
+      summary:
+        "The forecast is still available, but the AI CFO brief is paused until credits are added in workspace settings.",
     },
     rate_limit: {
       headline: "AI analysis is rate limited",
@@ -51,11 +31,13 @@ function unavailableNarrative(reason: NonNullable<NarrativeResult["unavailableRe
     },
     configuration: {
       headline: "AI analysis is not configured",
-      summary: "The forecast is still available, but the AI gateway needs to be configured before briefs can run.",
+      summary:
+        "The forecast is still available, but the AI gateway needs to be configured before briefs can run.",
     },
     gateway: {
       headline: "AI analysis is temporarily unavailable",
-      summary: "The forecast is still available. Regenerate the brief once the AI service is reachable.",
+      summary:
+        "The forecast is still available. Regenerate the brief once the AI service is reachable.",
     },
   };
 
@@ -101,7 +83,7 @@ function fmt(n: number) {
   return `€${Math.round(n).toLocaleString("en-US")}`;
 }
 
-function buildUserPrompt(d: z.infer<typeof InputSchema>) {
+function buildUserPrompt(d: NarrativeInput) {
   const { scenarioName, levers, kpis, results, monteCarlo } = d;
   const trajectory = results
     .map((r: any) => `${r.month}: cum ${fmt(r.cumulativeCash)} (net ${fmt(r.netCash)})`)
@@ -150,10 +132,14 @@ Set cashRunwayMonths to null if cash never goes negative in the trajectory.`;
 }
 
 export const generateCfoBrief = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => InputSchema.parse(input))
-  .handler(async ({ data }): Promise<NarrativeResult> => {
+  .middleware([requireSupabaseAuth])
+  .validator((input: unknown) => NarrativeInputSchema.parse(input))
+  .handler(async ({ data, context }): Promise<NarrativeResult> => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) return unavailableNarrative("configuration");
+
+    const rate = checkAiRateLimit(`cfo:${context.userId}`);
+    if (!rate.allowed) return unavailableNarrative("rate_limit");
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

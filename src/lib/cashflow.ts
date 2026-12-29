@@ -9,14 +9,14 @@ export interface MonthData {
 }
 
 export interface Levers {
-  paymentDelay: number;     // days, 0-90
-  newHires: number;         // 0-20, kick in from month index 6 (Jul)
+  paymentDelay: number; // days, 0-90
+  newHires: number; // 0-20, kick in from month index 6 (Jul)
   supplierIncrease: number; // %, 0-30
-  revenueShift: number;     // %, -40 to +20
+  revenueShift: number; // %, -40 to +20
   creditLineOn: boolean;
   creditLineAmount: number; // €, 50k-500k
-  fxShift: number;          // %, -20 to +20 (40% of inflow is international)
-  churnRate: number;        // %/mo, 0-15, compounds from month 2
+  fxShift: number; // %, -20 to +20 (40% of inflow is international)
+  churnRate: number; // %/mo, 0-15, compounds from month 2
 }
 
 export const DEFAULT_LEVERS: Levers = {
@@ -62,8 +62,18 @@ export const PRESETS: Record<string, { label: string; emoji: string; levers: Lev
 };
 
 const MONTHS = [
-  "Jan 2025", "Feb 2025", "Mar 2025", "Apr 2025", "May 2025", "Jun 2025",
-  "Jul 2025", "Aug 2025", "Sep 2025", "Oct 2025", "Nov 2025", "Dec 2025",
+  "Jan 2025",
+  "Feb 2025",
+  "Mar 2025",
+  "Apr 2025",
+  "May 2025",
+  "Jun 2025",
+  "Jul 2025",
+  "Aug 2025",
+  "Sep 2025",
+  "Oct 2025",
+  "Nov 2025",
+  "Dec 2025",
 ];
 
 function seeded(i: number, salt: number) {
@@ -98,7 +108,7 @@ export const BASE_DATA: MonthData[] = (() => {
 export function calculateCashFlow(baseData: MonthData[], levers: Levers): MonthData[] {
   const supplierMult = 1 + levers.supplierIncrease / 100;
   const revenueMult = 1 + levers.revenueShift / 100;
-  const intlFxMult = 1 + (levers.fxShift / 100); // applied to 40% of inflow
+  const intlFxMult = 1 + levers.fxShift / 100; // applied to 40% of inflow
   const delayFraction = Math.min(levers.paymentDelay / 30, 1); // portion of inflow pushed to next month
   const churnMonthly = levers.churnRate / 100;
   const hireCost = levers.newHires * 6500;
@@ -155,8 +165,10 @@ export function generateNarrative(data: MonthData[], levers: Levers): string {
   if (levers.paymentDelay > 0) notes.push(`${levers.paymentDelay}d client payment delay`);
   if (levers.newHires > 0) notes.push(`+${levers.newHires} Q3 hires`);
   if (levers.supplierIncrease > 0) notes.push(`+${levers.supplierIncrease}% supplier costs`);
-  if (levers.revenueShift !== 0) notes.push(`${levers.revenueShift > 0 ? "+" : ""}${levers.revenueShift}% revenue`);
-  if (levers.creditLineOn) notes.push(`€${(levers.creditLineAmount / 1000).toFixed(0)}k credit line`);
+  if (levers.revenueShift !== 0)
+    notes.push(`${levers.revenueShift > 0 ? "+" : ""}${levers.revenueShift}% revenue`);
+  if (levers.creditLineOn)
+    notes.push(`€${(levers.creditLineAmount / 1000).toFixed(0)}k credit line`);
   if (levers.fxShift !== 0) notes.push(`${levers.fxShift > 0 ? "+" : ""}${levers.fxShift}% FX`);
   if (levers.churnRate !== DEFAULT_LEVERS.churnRate) notes.push(`${levers.churnRate}%/mo churn`);
   const drivers = notes.length ? ` Drivers: ${notes.join(", ")}.` : "";

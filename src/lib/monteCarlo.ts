@@ -54,8 +54,7 @@ export function runMonteCarloSimulation(
   levers: Levers,
   iterations = 1000,
 ): MonteCarloResult {
-  const t0 =
-    typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+  const t0 = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
 
   const supplierMult = 1 + levers.supplierIncrease / 100;
   const revenueMult = 1 + levers.revenueShift / 100;
@@ -141,8 +140,7 @@ export function runMonteCarloSimulation(
     if (b.probabilityNegative > 0.2) dangerMonths.push(b.month);
   }
 
-  const t1 =
-    typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
+  const t1 = typeof performance !== "undefined" && performance.now ? performance.now() : Date.now();
 
   return {
     bands,

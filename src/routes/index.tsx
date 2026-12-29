@@ -12,12 +12,7 @@ import { ScenariosDrawer } from "@/components/cftm/ScenariosDrawer";
 import { DemoModeBanner } from "@/components/cftm/DemoModeBanner";
 import { OfflineBanner } from "@/components/cftm/OfflineBanner";
 import { BuiltWithBadge } from "@/components/cftm/BuiltWithBadge";
-import {
-  BASE_DATA,
-  DEFAULT_LEVERS,
-  calculateCashFlow,
-  type Levers,
-} from "@/lib/cashflow";
+import { BASE_DATA, DEFAULT_LEVERS, calculateCashFlow, type Levers } from "@/lib/cashflow";
 import { upsertScenario, type ScenarioRow } from "@/lib/scenarios";
 import { useAuth } from "@/hooks/useAuth";
 import { useMonteCarlo } from "@/hooks/useMonteCarlo";
@@ -116,7 +111,6 @@ function Index() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-
   // ---- Save ----
   const save = useCallback(async () => {
     if (!user) {
@@ -155,7 +149,9 @@ function Index() {
 
   // ---- Debounced autosave (every 30s if dirty + 2s slider quiet) ----
   const leversRef = useRef(levers);
-  useEffect(() => { leversRef.current = levers; }, [levers]);
+  useEffect(() => {
+    leversRef.current = levers;
+  }, [levers]);
   const dirtyRef = useRef(false);
   const lastSavedLevers = useRef<string>(JSON.stringify(DEFAULT_LEVERS));
 
@@ -202,7 +198,12 @@ function Index() {
       .channel(`scenario-${currentScenarioId}`)
       .on(
         "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "scenarios", filter: `id=eq.${currentScenarioId}` },
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "scenarios",
+          filter: `id=eq.${currentScenarioId}`,
+        },
         (payload) => {
           const updated = payload.new as any;
           // Ignore our own writes
@@ -301,8 +302,14 @@ function Index() {
         result: calculateCashFlow(BASE_DATA, leversB),
       });
       // tag both via update
-      await supabase.from("scenarios").update({ tags: [tag, "A"] }).eq("id", a.id);
-      await supabase.from("scenarios").update({ tags: [tag, "B"] }).eq("id", b.id);
+      await supabase
+        .from("scenarios")
+        .update({ tags: [tag, "A"] })
+        .eq("id", a.id);
+      await supabase
+        .from("scenarios")
+        .update({ tags: [tag, "B"] })
+        .eq("id", b.id);
       toast.success("Comparison saved", { description: `Linked pair: ${baseName}` });
     } catch (e: any) {
       toast.error("Save failed", { description: e?.message });
@@ -318,12 +325,16 @@ function Index() {
 
   // ---- Keyboard shortcuts ----
   useKeyboardShortcuts({
-    onSave: () => { void save(); },
+    onSave: () => {
+      void save();
+    },
     onReset: () => {
       setLevers(DEFAULT_LEVERS);
       toast.success("Levers reset to defaults");
     },
-    onExport: () => { void handleExport(); },
+    onExport: () => {
+      void handleExport();
+    },
     onEscape: () => {
       setDrawerOpen(false);
       setAuthOpen(false);
@@ -361,7 +372,6 @@ function Index() {
         <div className="absolute top-1/2 -right-40 h-[420px] w-[420px] rounded-full bg-fuchsia-500/10 blur-[120px]" />
       </div>
 
-
       <AnimatePresence>
         {staleBanner && (
           <motion.div
@@ -372,7 +382,9 @@ function Index() {
           >
             <div className="flex items-center gap-3 text-sm">
               <RefreshCw className="h-4 w-4 text-primary" />
-              <span className="text-foreground">This scenario was updated from another session.</span>
+              <span className="text-foreground">
+                This scenario was updated from another session.
+              </span>
               <Button size="sm" variant="secondary" onClick={reloadCurrent} className="h-7 text-xs">
                 Reload
               </Button>
@@ -411,7 +423,13 @@ function Index() {
 
       <main className="mx-auto max-w-[1400px] px-6 pb-16 pt-24">
         {comparing ? (
-          <Suspense fallback={<div className="flex h-96 items-center justify-center text-muted-foreground"><Loader2 className="h-6 w-6 animate-spin" /></div>}>
+          <Suspense
+            fallback={
+              <div className="flex h-96 items-center justify-center text-muted-foreground">
+                <Loader2 className="h-6 w-6 animate-spin" />
+              </div>
+            }
+          >
             <ComparisonView
               scenarioA={levers}
               scenarioB={leversB}
@@ -428,7 +446,13 @@ function Index() {
               </div>
             </div>
             <div className="space-y-6 lg:col-span-2">
-              <div className={allDefault ? "rounded-2xl ring-1 ring-emerald-400/30 shadow-[0_0_60px_-20px_rgba(52,211,153,0.35)] transition-shadow" : ""}>
+              <div
+                className={
+                  allDefault
+                    ? "rounded-2xl ring-1 ring-emerald-400/30 shadow-[0_0_60px_-20px_rgba(52,211,153,0.35)] transition-shadow"
+                    : ""
+                }
+              >
                 <CashFlowChart data={data} mc={mc} mcRunning={mcRunning} />
               </div>
               <CFONarrative
@@ -469,4 +493,3 @@ function Index() {
     </div>
   );
 }
-

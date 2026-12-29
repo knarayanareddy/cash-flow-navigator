@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useServerFn } from "@tanstack/react-start";
-import { RefreshCw, AlertTriangle, CheckCircle2, Infinity as InfinityIcon, Skull } from "lucide-react";
+import {
+  RefreshCw,
+  AlertTriangle,
+  CheckCircle2,
+  Infinity as InfinityIcon,
+  Skull,
+} from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,7 +43,10 @@ function computeKpis(data: MonthData[]) {
   };
 }
 
-const URGENCY_STYLES: Record<NarrativeResult["urgency"], { bg: string; border: string; text: string; label: string; pulse?: boolean }> = {
+const URGENCY_STYLES: Record<
+  NarrativeResult["urgency"],
+  { bg: string; border: string; text: string; label: string; pulse?: boolean }
+> = {
   low: {
     bg: "bg-emerald-500/10",
     border: "border-emerald-500/30",
@@ -72,7 +81,10 @@ const LOADING_PHRASES = [
   "Writing CFO brief…",
 ];
 
-const UNAVAILABLE_COPY: Record<NonNullable<NarrativeResult["unavailableReason"]>, { title: string; body: string }> = {
+const UNAVAILABLE_COPY: Record<
+  NonNullable<NarrativeResult["unavailableReason"]>,
+  { title: string; body: string }
+> = {
   credits: {
     title: "AI credits exhausted",
     body: "Forecasts, Monte Carlo bands, and charts still work. Add credits in workspace settings to regenerate the CFO AI Brief.",
@@ -93,9 +105,7 @@ const UNAVAILABLE_COPY: Record<NonNullable<NarrativeResult["unavailableReason"]>
 
 function Shimmer({ className = "" }: { className?: string }) {
   return (
-    <div
-      className={`relative overflow-hidden rounded-md bg-white/[0.04] ${className}`}
-    >
+    <div className={`relative overflow-hidden rounded-md bg-white/[0.04] ${className}`}>
       <motion.div
         initial={{ x: "-100%" }}
         animate={{ x: "100%" }}
@@ -250,8 +260,7 @@ export function CFONarrative({ scenarioName, levers, data, mc, onResult }: Props
   }, []);
 
   const ago = generatedAt ? Math.max(0, Math.floor((now - generatedAt) / 1000)) : null;
-  const agoLabel =
-    ago === null ? "" : ago < 60 ? `${ago}s ago` : `${Math.floor(ago / 60)}m ago`;
+  const agoLabel = ago === null ? "" : ago < 60 ? `${ago}s ago` : `${Math.floor(ago / 60)}m ago`;
 
   const urgency = result?.urgency ?? "low";
   const style = URGENCY_STYLES[urgency];
@@ -263,13 +272,18 @@ export function CFONarrative({ scenarioName, levers, data, mc, onResult }: Props
           <div className="flex items-center gap-2">
             <span className="text-base">🤖</span>
             <h3 className="text-base font-semibold tracking-tight">CFO AI Brief</h3>
-            <Badge variant="outline" className="rounded-full border-white/15 bg-white/[0.03] text-[10px] uppercase tracking-wider text-muted-foreground">
+            <Badge
+              variant="outline"
+              className="rounded-full border-white/15 bg-white/[0.03] text-[10px] uppercase tracking-wider text-muted-foreground"
+            >
               Powered by GPT-5
             </Badge>
           </div>
           <div className="flex items-center gap-3">
             {generatedAt && !loading && (
-              <span className="text-xs text-muted-foreground tabular-nums">Generated {agoLabel}</span>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                Generated {agoLabel}
+              </span>
             )}
             <Button
               size="sm"
@@ -390,8 +404,7 @@ export function CFONarrative({ scenarioName, levers, data, mc, onResult }: Props
               <div className="flex items-center justify-center gap-3 rounded-lg border border-red-500/40 bg-red-500/10 p-4">
                 <Skull className="h-5 w-5 text-red-400" />
                 <span className="text-lg font-semibold text-red-200">
-                  Cash Runway:{" "}
-                  <span className="font-mono">{result.cashRunwayMonths}</span> months
+                  Cash Runway: <span className="font-mono">{result.cashRunwayMonths}</span> months
                 </span>
               </div>
             ) : (

@@ -91,7 +91,17 @@ function CustomTooltip({ active, payload, label }: any) {
   );
 }
 
-function Row({ label, value, color, bold }: { label: string; value: string; color: string; bold?: boolean }) {
+function Row({
+  label,
+  value,
+  color,
+  bold,
+}: {
+  label: string;
+  value: string;
+  color: string;
+  bold?: boolean;
+}) {
   return (
     <div className="flex items-center justify-between gap-6">
       <span className="flex items-center gap-1.5 text-foreground/80">
@@ -232,7 +242,12 @@ export function CashFlowChart({ data, mc, mcRunning }: Props) {
 
               <Tooltip
                 content={<CustomTooltip />}
-                cursor={{ stroke: COLORS.indigo, strokeWidth: 1, strokeDasharray: "3 3", fillOpacity: 0 }}
+                cursor={{
+                  stroke: COLORS.indigo,
+                  strokeWidth: 1,
+                  strokeDasharray: "3 3",
+                  fillOpacity: 0,
+                }}
               />
 
               {/* Danger-zone column highlights */}
@@ -462,7 +477,15 @@ function Swatch({ color, children }: { color: string; children: React.ReactNode 
   );
 }
 
-function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Toggle({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
   return (
     <label className="flex cursor-pointer items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground">
       <Checkbox

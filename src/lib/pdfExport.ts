@@ -2,14 +2,8 @@
  * Captures each child of a container as a separate landscape A4 page and
  * downloads the resulting PDF. Each page element should be sized 1123x794px.
  */
-export async function exportReportToPdf(
-  pagesContainer: HTMLElement,
-  filename: string,
-) {
-  const [{ jsPDF }, html2canvasMod] = await Promise.all([
-    import("jspdf"),
-    import("html2canvas"),
-  ]);
+export async function exportReportToPdf(pagesContainer: HTMLElement, filename: string) {
+  const [{ jsPDF }, html2canvasMod] = await Promise.all([import("jspdf"), import("html2canvas")]);
   const html2canvas = html2canvasMod.default;
   const pdf = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const pageWidth = pdf.internal.pageSize.getWidth();
@@ -34,8 +28,7 @@ export async function exportReportToPdf(
 
 export function buildFilename(scenarioName: string) {
   const safe =
-    (scenarioName || "Scenario").replace(/[^a-z0-9\-_]+/gi, "_").slice(0, 40) ||
-    "Scenario";
+    (scenarioName || "Scenario").replace(/[^a-z0-9\-_]+/gi, "_").slice(0, 40) || "Scenario";
   const d = new Date();
   const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
     d.getDate(),

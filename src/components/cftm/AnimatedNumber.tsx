@@ -8,7 +8,12 @@ interface Props {
   className?: string;
 }
 
-export function AnimatedNumber({ value, format = (v) => v.toFixed(0), duration = 0.8, className }: Props) {
+export function AnimatedNumber({
+  value,
+  format = (v) => v.toFixed(0),
+  duration = 0.8,
+  className,
+}: Props) {
   const [display, setDisplay] = useState(value);
 
   useEffect(() => {

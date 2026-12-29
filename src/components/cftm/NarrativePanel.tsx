@@ -17,7 +17,10 @@ export function NarrativePanel({ narrative }: Props) {
           </div>
           <CardTitle className="text-base font-semibold tracking-tight">CFO Narrative</CardTitle>
         </div>
-        <Badge variant="outline" className="rounded-full border-white/15 bg-white/[0.03] text-[10px] uppercase tracking-wider text-muted-foreground">
+        <Badge
+          variant="outline"
+          className="rounded-full border-white/15 bg-white/[0.03] text-[10px] uppercase tracking-wider text-muted-foreground"
+        >
           AI-generated
         </Badge>
       </CardHeader>

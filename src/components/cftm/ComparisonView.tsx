@@ -17,12 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { X, Save, ArrowRight, TrendingUp, TrendingDown, GitCompare } from "lucide-react";
 import { ScenarioControls } from "./ScenarioControls";
-import {
-  BASE_DATA,
-  calculateCashFlow,
-  type Levers,
-  type MonthData,
-} from "@/lib/cashflow";
+import { BASE_DATA, calculateCashFlow, type Levers, type MonthData } from "@/lib/cashflow";
 
 const COLOR_A = "#6366F1"; // indigo
 const COLOR_B = "#F59E0B"; // amber
@@ -66,7 +61,8 @@ function KpiCompare({
   const delta = b - a;
   const positive = inverse ? delta < 0 : delta > 0;
   const Icon = delta === 0 ? null : positive ? TrendingUp : TrendingDown;
-  const color = delta === 0 ? "text-muted-foreground" : positive ? "text-emerald-400" : "text-red-400";
+  const color =
+    delta === 0 ? "text-muted-foreground" : positive ? "text-emerald-400" : "text-red-400";
   return (
     <div className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
       <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
@@ -137,7 +133,12 @@ export function ComparisonView({
         </div>
         <div className="flex items-center gap-2">
           {onSaveComparison && (
-            <Button size="sm" variant="outline" onClick={onSaveComparison} className="h-8 gap-1.5 text-xs">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={onSaveComparison}
+              className="h-8 gap-1.5 text-xs"
+            >
               <Save className="h-3.5 w-3.5" />
               Save Comparison
             </Button>
@@ -180,7 +181,12 @@ export function ComparisonView({
             <ResponsiveContainer>
               <ComposedChart data={merged} margin={{ top: 10, right: 10, bottom: 0, left: 0 }}>
                 <CartesianGrid stroke="#1F2937" strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="month" tick={{ fill: "#6B7280", fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis
+                  dataKey="month"
+                  tick={{ fill: "#6B7280", fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis
                   tick={{ fill: "#6B7280", fontSize: 11 }}
                   axisLine={false}
@@ -278,15 +284,23 @@ export function ComparisonView({
           {Number.isFinite(pctDelta) && (
             <>
               {" "}
-              (<span className="font-mono">{pctDelta >= 0 ? "+" : ""}{pctDelta.toFixed(1)}%</span>)
+              (
+              <span className="font-mono">
+                {pctDelta >= 0 ? "+" : ""}
+                {pctDelta.toFixed(1)}%
+              </span>
+              )
             </>
-          )}
-          {" "}vs Scenario A.
+          )}{" "}
+          vs Scenario A.
         </motion.div>
 
         {/* Lever controls for B */}
         <div>
-          <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider" style={{ color: COLOR_B }}>
+          <div
+            className="mb-2 text-[11px] font-semibold uppercase tracking-wider"
+            style={{ color: COLOR_B }}
+          >
             Adjust Scenario B Levers
           </div>
           <ScenarioControls levers={scenarioB} onChange={onChangeB} />
